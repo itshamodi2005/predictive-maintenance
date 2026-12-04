@@ -1,0 +1,35 @@
+import pandas as pd
+import streamlit as st
+from maintenance import FEATURES, train, evaluate, predict
+st.set_page_config(page_title="Industrial Fault Risk Lab", page_icon="⚙️", layout="wide")
+st.title("Industrial Fault Risk Lab")
+st.caption("Predictive maintenance learning prototype • simulated data only")
+@st.cache_resource
+def resources():
+    return train()
+model,y,scores,baseline = resources()
+with st.sidebar:
+    st.header("Sensor readings")
+    temp = st.slider("Temperature (°C)", 40, 120, 75)
+    vibration = st.slider("Vibration (mm/s)", .2, 10., 2.5)
+    rpm = st.slider("Speed (RPM)", 800, 2200, 1500)
+    wear = st.slider("Tool wear (minutes)", 0, 250, 120)
+    torque = st.slider("Torque (Nm)", 10, 90, 45)
+    threshold = st.slider("Review threshold", .05, .95, .30, .05)
+risk = predict(model,[temp,vibration,rpm,wear,torque])
+a,b = st.columns(2)
+a.metric("Model fault score", f"{risk:.1%}")
+b.metric("Suggested action", "Review" if risk >= threshold else "Monitor")
+st.warning("Educational simulation only. This is not a calibrated safety system, real failure forecast, or maintenance recommendation.")
+st.subheader("Held-out evaluation")
+metrics = evaluate(y,scores,threshold)
+base = evaluate(y,baseline,threshold)
+a,b,c,d = st.columns(4)
+a.metric("Average precision", f'{metrics["average_precision"]:.3f}')
+b.metric("Baseline AP", f'{base["average_precision"]:.3f}')
+c.metric("Precision", f'{metrics["precision"]:.3f}')
+d.metric("Recall", f'{metrics["recall"]:.3f}')
+st.dataframe(pd.DataFrame(metrics["matrix"],index=["Actual normal","Actual fault"],columns=["Predicted normal","Predicted fault"]))
+st.subheader("Feature importance")
+st.bar_chart(pd.Series(model.feature_importances_,index=FEATURES).sort_values(ascending=False))
+st.caption("Impurity-based importance is descriptive, not causal. Thresholds illustrate precision/recall trade-offs; no operational validation.")
