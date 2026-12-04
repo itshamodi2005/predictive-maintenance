@@ -17,7 +17,7 @@ A separate experiment evaluates binary internal pump leakage classification usin
 - Five summary features per sensor (35 features). Condition labels are not input features.
 - A fixed group-aware holdout separates exact combinations of component conditions, reducing leakage from repeated configurations. It is not a prospective time-based validation.
 - Prior baseline, balanced logistic regression and balanced random forest; average precision, ROC AUC, balanced accuracy, precision, recall and confusion matrix.
-- The script records the archive SHA-256 and produces JSON metrics. No results are claimed until the benchmark successfully runs.
+- The script records the archive SHA-256 and produces JSON metrics. The benchmark has been run successfully; see the recorded results below.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -25,6 +25,20 @@ python hydraulic_benchmark.py --download
 ```
 
 See [benchmark workflow](https://github.com/itshamodi2005/predictive-maintenance/actions/workflows/hydraulic-benchmark.yml) for reproducible runs. The source archive is downloaded on demand rather than redistributed in this repository.
+
+### Recorded measured-data results (2026-12-04)
+
+[Successful GitHub Actions run and logs](https://github.com/itshamodi2005/predictive-maintenance/actions/runs/47400622701), commit `2e4b1ad`. 1,769 training cycles (122 configuration groups), 436 test cycles (22 disjoint groups), including 195 leakage-positive test cycles.
+
+| Model | Average precision | Balanced accuracy | Recall |
+| --- | ---: | ---: | ---: |
+| Prior baseline | 0.4472 | 0.5000 | 0.0000 |
+| Logistic regression | 0.9972 | 0.9819 | 0.9846 |
+| Random forest | 1.0000 | 1.0000 | 1.0000 |
+
+Random forest classified all 436 test cycles correctly on this specific split. Perfect results warrant further scrutiny: controlled fault settings, correlated measurements and the single fixed group holdout may make this task unusually separable. This does not establish performance on unseen equipment or future failures. Further validation should include all group folds and chronological holdouts where feasible.
+
+Archive SHA-256: `24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2`.
 
 **Data attribution:** Helwig, N., Pignanelli, E., & Schütze, A. (2015). *Condition monitoring of hydraulic systems* [Dataset]. UCI Machine Learning Repository. [DOI: 10.24432/C5CW21](https://doi.org/10.24432/C5CW21). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Feature summaries and binary target are derived from the original measurements and labels.
 
