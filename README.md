@@ -9,6 +9,27 @@ An AI-assisted predictive maintenance learning prototype. Explore how simulated 
 
 **Scope:** independent synthetic sensor snapshots, not real equipment histories or time-to-failure prediction. No claim of production reliability.
 
+## Measured hydraulic test-rig benchmark
+
+A separate experiment evaluates binary internal pump leakage classification using **measured** sensor data from the UCI Condition Monitoring of Hydraulic Systems dataset. The existing public Streamlit demo remains synthetic and is not trained on these measurements.
+
+- 2,205 experimental 60-second cycles; seven temperature, vibration and flow sensors.
+- Five summary features per sensor (35 features). Condition labels are not input features.
+- A fixed group-aware holdout separates exact combinations of component conditions, reducing leakage from repeated configurations. It is not a prospective time-based validation.
+- Prior baseline, balanced logistic regression and balanced random forest; average precision, ROC AUC, balanced accuracy, precision, recall and confusion matrix.
+- The script records the archive SHA-256 and produces JSON metrics. No results are claimed until the benchmark successfully runs.
+
+```bash
+python -m pip install -r requirements.txt
+python hydraulic_benchmark.py --download
+```
+
+See [benchmark workflow](https://github.com/itshamodi2005/predictive-maintenance/actions/workflows/hydraulic-benchmark.yml) for reproducible runs. The source archive is downloaded on demand rather than redistributed in this repository.
+
+**Data attribution:** Helwig, N., Pignanelli, E., & Schütze, A. (2015). *Condition monitoring of hydraulic systems* [Dataset]. UCI Machine Learning Repository. [DOI: 10.24432/C5CW21](https://doi.org/10.24432/C5CW21). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Feature summaries and binary target are derived from the original measurements and labels.
+
+These data represent a controlled test rig, not a factory deployment. This is condition classification, not prediction of future failure time.
+
 ## Run locally
 
 ```bash
